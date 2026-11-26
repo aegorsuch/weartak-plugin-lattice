@@ -52,11 +52,11 @@ class ReleaseContractTest(unittest.TestCase):
         })
         self.executable(self.bin / "keytool", 'printf "%s\\n" "$@" > "$CI_PROJECT_DIR/keytool-args"\n')
 
-    def package_fixture(self, signer=SIGNER, version="7"):
+    def package_fixture(self, signer=SIGNER, version="7", version_name="5.9.0"):
         tools = self.root / "sdk" / "build-tools" / "34.0.0"
         self.executable(tools / "apksigner", f"echo 'Signer #1 certificate SHA-256 digest: {signer}'\n")
         self.executable(tools / "aapt",
-                        f'''echo "package: name='com.weartak.plugin.lattice' versionCode='{version}' versionName='5.8.4'"\n''')
+                        f'''echo "package: name='com.weartak.plugin.lattice' versionCode='{version}' versionName='{version_name}'"\n''')
         apk = self.root / "app/build/outputs/apk/release/app-release.apk"
         apk.parent.mkdir(parents=True)
         apk.write_bytes(b"synthetic-apk-not-installable")
@@ -97,13 +97,16 @@ class ReleaseContractTest(unittest.TestCase):
         self.package_fixture()
         result = self.run_script("package_release.sh")
         self.assertEqual(0, result.returncode, result.stderr)
-        apk = self.root / "app/build/outputs/lattice/release/WearTAK-Plugin-Lattice-5.8.4-p7.apk"
+        apk = self.root / "app/build/outputs/lattice/release/WearTAK-Plugin-Lattice-5.9.0-p7.apk"
         checksum = Path(str(apk) + ".sha256").read_text().split()[0]
         self.assertEqual(hashlib.sha256(apk.read_bytes()).hexdigest(), checksum)
         provenance = dict(line.split("=", 1) for line in Path(str(apk) + ".provenance.txt").read_text().splitlines())
         self.assertEqual("a" * 40, provenance["source_sha"])
         self.assertEqual("123", provenance["pipeline_id"])
+        self.assertEqual("7", provenance["pipeline_iid"])
         self.assertEqual("456", provenance["job_id"])
+        self.assertEqual("com.weartak.plugin.lattice", provenance["package"])
+        self.assertEqual("5.9.0", provenance["version_name"])
         self.assertEqual("7", provenance["version_code"])
         self.assertEqual(SIGNER, provenance["signer_sha256"])
 
@@ -124,6 +127,13 @@ class ReleaseContractTest(unittest.TestCase):
 
     def test_wrong_version_cannot_emit_artifacts(self):
         self.package_fixture(version="6")
+        result = self.run_script("package_release.sh")
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("Unexpected release identity or version", result.stderr)
+        self.assertFalse((self.root / "app/build/outputs/lattice").exists())
+
+    def test_old_version_name_cannot_emit_artifacts(self):
+        self.package_fixture(version_name="5.8.4")
         result = self.run_script("package_release.sh")
         self.assertNotEqual(0, result.returncode)
         self.assertIn("Unexpected release identity or version", result.stderr)

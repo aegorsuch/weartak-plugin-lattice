@@ -61,7 +61,7 @@ Private deployments also need a valid system-trusted chain or approved CA PEM.
 
 ## Equipment Supported
 
-Compile SDK/target SDK 34, minimum SDK 30, plugin base version `5.8.4`.
+Compile SDK/target SDK 34, minimum SDK 30, plugin base version `5.9.0`.
 No device model, deployment, or host build is certified. This plugin uses
 `externalMainActivity`, not an invented host menu or credential-input extension.
 Native controls use scrolling, round-screen insets, system font scaling,
@@ -112,9 +112,9 @@ Google/Maven Central/plugin portal remain normal fallbacks. Robolectric uses
 the paired private repository when configured.
 
 Debug package:
-`app\build\outputs\lattice\debug\WearTAK-Plugin-Lattice-5.8.4-p0.apk`.
+`app\build\outputs\lattice\debug\WearTAK-Plugin-Lattice-5.9.0-p0.apk`.
 `CI_PIPELINE_IID` replaces `0` in CI and supplies its Android version code;
-base version remains `5.8.4`. Unsigned release validation output:
+base version remains `5.9.0`. Unsigned release validation output:
 `app\build\outputs\apk\release\app-release-unsigned.apk`.
 Without signing environment variables, local release output remains unsigned.
 Debug's ordinary development signature is not asserted compatible with host.
@@ -144,11 +144,11 @@ the restored ignored keystore, created with mode 0600 and removed by
 or command-line arguments. No keys/secrets are committed or provisioned.
 
 Only a cryptographically verified, single-signer release APK with package
-`com.weartak.plugin.lattice`, version `5.8.4`, version code `CI_PIPELINE_IID`,
+`com.weartak.plugin.lattice`, version `5.9.0`, version code `CI_PIPELINE_IID`,
 and production certificate SHA-256
 `1579b600cd84e619e76a91c2db6b031938c999bc2aad926b9a51ec2b166d348d`
 is copied to the release artifact directory. Artifact name:
-`WearTAK-Plugin-Lattice-5.8.4-p<CI_PIPELINE_IID>.apk`, alongside its SHA-256
+`WearTAK-Plugin-Lattice-5.9.0-p<CI_PIPELINE_IID>.apk`, alongside its SHA-256
 checksum and source-SHA/pipeline/job/package/version/signer provenance.
 Artifacts expire after 30 days. This is CI artifact delivery, not a tagged
 release or automatic installation/activation. Installation still requires
