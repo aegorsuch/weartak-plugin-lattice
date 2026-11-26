@@ -25,17 +25,17 @@ EXPECTED=1579b600cd84e619e76a91c2db6b031938c999bc2aad926b9a51ec2b166d348d
 BADGING=$("$TOOLS/aapt" dump badging "$APK")
 PACKAGE=$(printf '%s\n' "$BADGING" | sed -n '1p')
 case "$PACKAGE" in
-    "package: name='com.weartak.plugin.lattice' versionCode='$CI_PIPELINE_IID' versionName='5.8.4'"*) ;;
+    "package: name='com.weartak.plugin.lattice' versionCode='$CI_PIPELINE_IID' versionName='5.9.0'"*) ;;
     *) echo "Unexpected release identity or version." >&2; exit 1 ;;
 esac
 OUTPUT="$CI_PROJECT_DIR/app/build/outputs/lattice/release"
-NAME="WearTAK-Plugin-Lattice-5.8.4-p$CI_PIPELINE_IID.apk"
+NAME="WearTAK-Plugin-Lattice-5.9.0-p$CI_PIPELINE_IID.apk"
 mkdir -p "$OUTPUT"
 cp -- "$APK" "$OUTPUT/$NAME"
 (
     cd "$OUTPUT"
     sha256sum "$NAME" > "$NAME.sha256"
 )
-printf 'source_sha=%s\npipeline_id=%s\npipeline_iid=%s\njob_id=%s\npackage=com.weartak.plugin.lattice\nversion_name=5.8.4\nversion_code=%s\nsigner_sha256=%s\n' \
+printf 'source_sha=%s\npipeline_id=%s\npipeline_iid=%s\njob_id=%s\npackage=com.weartak.plugin.lattice\nversion_name=5.9.0\nversion_code=%s\nsigner_sha256=%s\n' \
     "$CI_COMMIT_SHA" "$CI_PIPELINE_ID" "$CI_PIPELINE_IID" "$CI_JOB_ID" "$CI_PIPELINE_IID" "$EXPECTED" > "$OUTPUT/$NAME.provenance.txt"
 echo "Verified production-signed release: $NAME"

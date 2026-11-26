@@ -10,7 +10,7 @@ android {
         minSdk = 30
         targetSdk = 34
         versionCode = providers.environmentVariable("CI_PIPELINE_IID").orElse("1").get().toInt()
-        versionName = "5.8.4"
+        versionName = "5.9.0"
     }
     buildFeatures { buildConfig = true }
     compileOptions {
@@ -57,7 +57,7 @@ tasks.register<Copy>("packageDebugArtifact") {
     from(layout.buildDirectory.file("outputs/apk/debug/app-debug.apk"))
     into(layout.buildDirectory.dir("outputs/lattice/debug"))
     val pipeline = providers.environmentVariable("CI_PIPELINE_IID").orElse("0").get()
-    rename { "WearTAK-Plugin-Lattice-5.8.4-p$pipeline.apk" }
+    rename { "WearTAK-Plugin-Lattice-5.9.0-p$pipeline.apk" }
 }
 val verifySdkRevision by tasks.registering {
     doLast {
