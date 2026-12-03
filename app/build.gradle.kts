@@ -2,6 +2,29 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
 }
+val baseVersion = "5.9.0"
+val ciIdentityVariables = listOf(
+    "CI", "CI_PIPELINE_IID", "CI_PIPELINE_ID", "CI_JOB_ID",
+    "CI_COMMIT_SHA", "CI_COMMIT_SHORT_SHA", "CI_COMMIT_BRANCH",
+    "CI_DEFAULT_BRANCH", "CI_COMMIT_REF_PROTECTED", "CI_PROJECT_DIR", "CI_PIPELINE_SOURCE"
+)
+val isCi = ciIdentityVariables.any { providers.environmentVariable(it).isPresent }
+val pipelineIid = if (isCi) {
+    val value = providers.environmentVariable("CI_PIPELINE_IID").orNull
+    require(value != null && value.matches(Regex("[1-9][0-9]*"))) {
+        "CI_PIPELINE_IID must be a positive decimal integer."
+    }
+    val code = value.toIntOrNull()
+    require(code != null && code <= 2100000000) { "CI_PIPELINE_IID exceeds the Android version code limit." }
+    value
+} else null
+val sourceSha = if (isCi) {
+    val value = providers.environmentVariable("CI_COMMIT_SHA").orNull
+    require(value != null && value.matches(Regex("[0-9a-f]{40}"))) {
+        "CI_COMMIT_SHA must be a full lowercase hexadecimal SHA."
+    }
+    value
+} else null
 android {
     namespace = "com.weartak.plugin.lattice"
     compileSdk = 34
@@ -9,8 +32,10 @@ android {
         applicationId = "com.weartak.plugin.lattice"
         minSdk = 30
         targetSdk = 34
-        versionCode = providers.environmentVariable("CI_PIPELINE_IID").orElse("1").get().toInt()
-        versionName = "5.9.0"
+        versionCode = pipelineIid?.toInt() ?: 1
+        versionName = if (pipelineIid != null && sourceSha != null) {
+            "$baseVersion-p$pipelineIid+${sourceSha.take(8)}"
+        } else baseVersion
     }
     buildFeatures { buildConfig = true }
     compileOptions {
@@ -56,8 +81,7 @@ tasks.register<Copy>("packageDebugArtifact") {
     dependsOn("assembleDebug")
     from(layout.buildDirectory.file("outputs/apk/debug/app-debug.apk"))
     into(layout.buildDirectory.dir("outputs/lattice/debug"))
-    val pipeline = providers.environmentVariable("CI_PIPELINE_IID").orElse("0").get()
-    rename { "WearTAK-Plugin-Lattice-5.9.0-p$pipeline.apk" }
+    rename { "WearTAK-Plugin-Lattice-$baseVersion-p${pipelineIid ?: "0"}.apk" }
 }
 val verifySdkRevision by tasks.registering {
     doLast {

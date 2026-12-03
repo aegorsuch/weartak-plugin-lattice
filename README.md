@@ -113,8 +113,10 @@ the paired private repository when configured.
 
 Debug package:
 `app\build\outputs\lattice\debug\WearTAK-Plugin-Lattice-5.9.0-p0.apk`.
-`CI_PIPELINE_IID` replaces `0` in CI and supplies its Android version code;
-base version remains `5.9.0`. Unsigned release validation output:
+`CI_PIPELINE_IID` replaces `0` in CI and supplies its Android version code.
+CI embeds version name `5.9.0-p<CI_PIPELINE_IID>+<first 8 characters of CI_COMMIT_SHA>`;
+local builds use version name `5.9.0` and code `1`. Partial or invalid CI
+identity fails configuration rather than using local values. Unsigned release validation output:
 `app\build\outputs\apk\release\app-release-unsigned.apk`.
 Without signing environment variables, local release output remains unsigned.
 Debug's ordinary development signature is not asserted compatible with host.
@@ -144,7 +146,8 @@ the restored ignored keystore, created with mode 0600 and removed by
 or command-line arguments. No keys/secrets are committed or provisioned.
 
 Only a cryptographically verified, single-signer release APK with package
-`com.weartak.plugin.lattice`, version `5.9.0`, version code `CI_PIPELINE_IID`,
+`com.weartak.plugin.lattice`, version `5.9.0-p<CI_PIPELINE_IID>+<first 8 characters of CI_COMMIT_SHA>`,
+version code `CI_PIPELINE_IID`,
 and production certificate SHA-256
 `1579b600cd84e619e76a91c2db6b031938c999bc2aad926b9a51ec2b166d348d`
 is copied to the release artifact directory. Artifact name:

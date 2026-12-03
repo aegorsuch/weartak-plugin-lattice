@@ -28,7 +28,7 @@ class ReleaseContractTest(unittest.TestCase):
             "PATH": str(self.bin) + os.pathsep + os.environ["PATH"],
             "CI_PROJECT_DIR": str(self.root),
             "CI_COMMIT_BRANCH": "main", "CI_DEFAULT_BRANCH": "main",
-            "CI_COMMIT_REF_PROTECTED": "true", "CI_COMMIT_SHA": "a" * 40,
+            "CI_COMMIT_REF_PROTECTED": "true", "CI_COMMIT_SHA": "12345678" + "a" * 32,
             "CI_PIPELINE_IID": "7", "CI_PIPELINE_ID": "123", "CI_JOB_ID": "456",
             "ANDROID_HOME": str(self.root / "sdk"),
             "WEARTAK_RELEASE_KEYSTORE_FILE": str(self.root / "release.keystore"),
@@ -52,7 +52,7 @@ class ReleaseContractTest(unittest.TestCase):
         })
         self.executable(self.bin / "keytool", 'printf "%s\\n" "$@" > "$CI_PROJECT_DIR/keytool-args"\n')
 
-    def package_fixture(self, signer=SIGNER, version="7", version_name="5.9.0"):
+    def package_fixture(self, signer=SIGNER, version="7", version_name="5.9.0-p7+12345678"):
         tools = self.root / "sdk" / "build-tools" / "34.0.0"
         self.executable(tools / "apksigner", f"echo 'Signer #1 certificate SHA-256 digest: {signer}'\n")
         self.executable(tools / "aapt",
@@ -101,12 +101,12 @@ class ReleaseContractTest(unittest.TestCase):
         checksum = Path(str(apk) + ".sha256").read_text().split()[0]
         self.assertEqual(hashlib.sha256(apk.read_bytes()).hexdigest(), checksum)
         provenance = dict(line.split("=", 1) for line in Path(str(apk) + ".provenance.txt").read_text().splitlines())
-        self.assertEqual("a" * 40, provenance["source_sha"])
+        self.assertEqual("12345678" + "a" * 32, provenance["source_sha"])
         self.assertEqual("123", provenance["pipeline_id"])
         self.assertEqual("7", provenance["pipeline_iid"])
         self.assertEqual("456", provenance["job_id"])
         self.assertEqual("com.weartak.plugin.lattice", provenance["package"])
-        self.assertEqual("5.9.0", provenance["version_name"])
+        self.assertEqual("5.9.0-p7+12345678", provenance["version_name"])
         self.assertEqual("7", provenance["version_code"])
         self.assertEqual(SIGNER, provenance["signer_sha256"])
 
@@ -132,12 +132,32 @@ class ReleaseContractTest(unittest.TestCase):
         self.assertIn("Unexpected release identity or version", result.stderr)
         self.assertFalse((self.root / "app/build/outputs/lattice").exists())
 
-    def test_old_version_name_cannot_emit_artifacts(self):
-        self.package_fixture(version_name="5.8.4")
-        result = self.run_script("package_release.sh")
-        self.assertNotEqual(0, result.returncode)
-        self.assertIn("Unexpected release identity or version", result.stderr)
-        self.assertFalse((self.root / "app/build/outputs/lattice").exists())
+    def test_incorrect_version_name_cannot_emit_artifacts(self):
+        for version_name in ("5.9.0", "5.8.4-p7+12345678", "5.9.0-p6+12345678",
+                             "5.9.0-p7+bbbbbbbb"):
+            with self.subTest(version_name=version_name):
+                if (self.root / "app").exists():
+                    shutil.rmtree(self.root / "app")
+                self.package_fixture(version_name=version_name)
+                result = self.run_script("package_release.sh")
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn("Unexpected release identity or version", result.stderr)
+                self.assertFalse((self.root / "app/build/outputs/lattice").exists())
+
+    def test_invalid_ci_identity_cannot_emit_artifacts(self):
+        self.package_fixture()
+        for key, value in (("CI_PIPELINE_IID", ""), ("CI_PIPELINE_IID", "0"),
+                           ("CI_PIPELINE_IID", "01"), ("CI_PIPELINE_IID", "abc"),
+                           ("CI_PIPELINE_IID", "2100000001"),
+                           ("CI_COMMIT_SHA", ""), ("CI_COMMIT_SHA", "a" * 8),
+                           ("CI_COMMIT_SHA", "g" * 40)):
+            with self.subTest(key=key, value=value):
+                original = self.environment[key]
+                self.environment[key] = value
+                result = self.run_script("package_release.sh")
+                self.environment[key] = original
+                self.assertNotEqual(0, result.returncode)
+                self.assertFalse((self.root / "app/build/outputs/lattice").exists())
 
     def test_unprotected_branch_cannot_package_release(self):
         self.package_fixture()
