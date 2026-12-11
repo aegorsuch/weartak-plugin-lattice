@@ -118,6 +118,19 @@ class PluginLifecycleTest {
         } finally { controller.destroy() }
     }
 
+    @Test fun launcherAndPluginLabelsRemainDistinct() {
+        val controller = Robolectric.buildService(LatticePluginService::class.java).create()
+        try {
+            val service = controller.get()
+            val packageManager = service.packageManager
+            val appInfo = packageManager.getApplicationInfo(service.packageName, 0)
+            val activityInfo = packageManager.getActivityInfo(ComponentName(service, MainActivity::class.java), 0)
+            assertEquals("Lattice", packageManager.getApplicationLabel(appInfo).toString())
+            assertEquals("WearTAK Plugin Lattice", activityInfo.loadLabel(packageManager).toString())
+            assertEquals("Lattice", service.plugin.getPluginInfo().displayName)
+        } finally { controller.destroy() }
+    }
+
     @Test fun initializedHostCanStartStopAndShutdownButCannotRestartOldBinder() {
         val controller = Robolectric.buildService(LatticePluginService::class.java).create()
         try {

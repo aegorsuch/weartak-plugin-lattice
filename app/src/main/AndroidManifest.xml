@@ -13,7 +13,8 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Lattice">
         <meta-data android:name="com.google.android.wearable.standalone" android:value="true" />
-        <activity android:name=".MainActivity" android:exported="true" android:taskAffinity="com.weartak.plugin.lattice">
+        <activity android:name=".MainActivity" android:exported="true"
+            android:label="@string/launcher_name" android:taskAffinity="com.weartak.plugin.lattice">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
