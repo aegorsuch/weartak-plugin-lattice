@@ -176,5 +176,5 @@ class LatticePluginService : Service() {
         hostUid = null
         if (resetLifecycle) lifecycle.dispatch(PluginLifecycleEvent.RESET)
     }
-    companion object { const val PLUGIN_ID = "com.weartak.plugin.lattice" }
+    companion object { val PLUGIN_ID = BuildConfig.APPLICATION_ID }
 }

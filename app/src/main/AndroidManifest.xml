@@ -14,14 +14,14 @@
         android:theme="@style/Theme.Lattice">
         <meta-data android:name="com.google.android.wearable.standalone" android:value="true" />
         <activity android:name=".MainActivity" android:exported="true"
-            android:label="@string/launcher_name" android:taskAffinity="com.weartak.plugin.lattice">
+            android:label="@string/launcher_name" android:taskAffinity="${applicationId}">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
         <service android:name=".LatticePluginService" android:exported="true"
-            android:permission="com.weartak.plugin.permission.BIND_PLUGIN">
+            android:permission="${pluginBindPermission}">
             <meta-data android:name="com.weartak.plugin.MENU_SUBTITLE"
                 android:value="@string/plugin_menu_subtitle" />
             <intent-filter>

@@ -33,6 +33,7 @@ android {
         minSdk = 30
         targetSdk = 34
         versionCode = pipelineIid?.toInt() ?: 1
+        manifestPlaceholders["pluginBindPermission"] = "com.weartak.plugin.permission.BIND_PLUGIN"
         versionName = if (pipelineIid != null && sourceSha != null) {
             "$baseVersion-p$pipelineIid+${sourceSha.take(8)}"
         } else baseVersion
@@ -43,6 +44,15 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+    buildTypes {
+        create("dev") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".dev"
+            signingConfig = null
+            manifestPlaceholders["pluginBindPermission"] = "com.weartak.wearos.dev.permission.BIND_PLUGIN"
+            matchingFallbacks += "release"
+        }
+    }
     val releaseKeystore = providers.environmentVariable("WEARTAK_RELEASE_KEYSTORE_FILE").orNull
     if (releaseKeystore != null) {
         fun signingValue(name: String): String =

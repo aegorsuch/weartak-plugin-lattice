@@ -125,9 +125,16 @@ class PluginLifecycleTest {
             val packageManager = service.packageManager
             val appInfo = packageManager.getApplicationInfo(service.packageName, 0)
             val activityInfo = packageManager.getActivityInfo(ComponentName(service, MainActivity::class.java), 0)
-            assertEquals("Lattice", packageManager.getApplicationLabel(appInfo).toString())
-            assertEquals("WearTAK Plugin Lattice", activityInfo.loadLabel(packageManager).toString())
-            assertEquals("Lattice", service.plugin.getPluginInfo().displayName)
+            val dev = BuildConfig.BUILD_TYPE == "dev"
+            assertEquals(if (dev) "Lattice Dev" else "Lattice", packageManager.getApplicationLabel(appInfo).toString())
+            assertEquals(if (dev) "WearTAK Plugin Lattice Dev" else "WearTAK Plugin Lattice", activityInfo.loadLabel(packageManager).toString())
+            assertEquals(if (dev) "Lattice Dev" else "Lattice", service.plugin.getPluginInfo().displayName)
+            val serviceInfo = packageManager.getServiceInfo(ComponentName(service, LatticePluginService::class.java), 0)
+            assertEquals(
+                if (dev) "com.weartak.wearos.dev.permission.BIND_PLUGIN" else "com.weartak.plugin.permission.BIND_PLUGIN",
+                serviceInfo.permission,
+            )
+            assertEquals(BuildConfig.APPLICATION_ID, service.plugin.getPluginInfo().pluginId)
         } finally { controller.destroy() }
     }
 
